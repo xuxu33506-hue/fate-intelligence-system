@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>遊戲首頁</title>
+  <link rel="stylesheet" href="CSS.css">
+</head>
+<body>
+  <div class="game-background"></div>
+
+  <div id="cover-screen">
+    <h1>歡迎來到遊戲</h1>
+    <button id="start-btn">點擊開始</button>
+  </div>
+
+  <div id="video-container" style="display:none;">
+    <video id="intro-video" playsinline>
+      <source src="START.mp4" type="video/mp4">
+      您的瀏覽器不支援影片播放。
+    </video>
+    <div id="skip-text">按任意鍵跳過</div>
+  </div>
+
+  <div id="main-menu" style="display:none;">
+    <h1>遊戲主畫面</h1>
+    <div class="game-options">
+      <div class="game-card">
+        <button class="big-btn" onclick="location.href='tarot.html'">塔羅牌占卜</button>
+        <div class="character-intro">
+          <img id="tarot-char" class="character-img" src="images/CHEN1.jpg" alt="塔羅牌占卜師">
+          <div class="intro-text">新手教學</div>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <button class="big-btn" onclick="location.href='face_reading.html'">面相占卜</button>
+        <div class="character-intro">
+          <img id="face-char" class="character-img" src="images/CHEN2.jpg" alt="面相占卜師">
+          <div class="intro-text">新手教學</div>
+        </div>
+      </div>
+
+     
+<div class="game-card">
+  <button class="big-btn" onclick="location.href='生命靈數占卜.html'">生命靈數</button>
+  <div class="character-intro">
+    <img id="rr-char" class="character-img" src="images/xuxu.jpg "alt="生命靈數 教學角色">
+    <div class="intro-text">新手教學</div>
+  </div>
+</div>
+
+
+    <div class="game-card">
+        <button class="big-btn" onclick="location.href='omikuji.html'">御神籤</button>
+        <div class="character-intro">
+          <img id="omikuji-char" class="character-img" src="images/omikuji.jpg" alt="御神籤教學角色">
+          <div class="intro-text">新手教學</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="JS.js"></script>
+</body>
+</html>

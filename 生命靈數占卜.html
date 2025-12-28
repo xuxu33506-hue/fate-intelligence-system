@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>生命靈數占卜</title>
+  <style>
+    :root{--bg:#0b0f20;--panel:rgba(255,255,255,.05);--text:#e0e0e0;--primary:#5cb85c;--accent:#4a90e2;--muted:#9aa3b2}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:radial-gradient(circle,rgba(23,30,51,1) 0%,rgba(11,15,32,1) 100%);color:var(--text);overflow-x:hidden}
+    h1,h2,h3{margin:.2rem 0}
+    .container{max-width:1040px;margin:0 auto;padding:28px;transition:opacity .6s ease, transform .6s ease, filter .6s ease}
+    body.prestart .container{opacity:0;transform:scale(.985);filter:blur(1px)}
+    .card{background:var(--panel);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:18px 20px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .grid{display:grid;gap:16px}
+    @media(min-width:900px){.grid{grid-template-columns:1.4fr .9fr}}
+    label{font-weight:700}
+    input[type=text],input[type=number],select{padding:12px 14px;border-radius:10px;border:1px solid #2c3555;background:#0e1530;color:#fff}
+    .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+    .muted{color:var(--muted)}
+    .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:8px}
+    .kpi .box{background:#0e1530;border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 14px}
+    .num{font-size:56px;font-weight:900;line-height:1}
+    table{width:100%;border-collapse:separate;border-spacing:0}
+    th,td{padding:10px 12px;text-align:left}
+    thead th{background:#0e1530;color:#9bb6ff}
+    tbody tr:nth-child(odd) td{background:rgba(255,255,255,.03)}
+    tbody tr:nth-child(even) td{background:rgba(255,255,255,.06)}
+    .badge{display:inline-block;background:#0e1530;border:1px solid rgba(255,255,255,.15);padding:4px 10px;border-radius:999px;font-weight:800}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:0;background:linear-gradient(90deg,#22d3ee,#38bdf8);color:#0b1022;font-weight:800;padding:12px 16px;border-radius:12px;cursor:pointer}
+    .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,.2);color:#e5e7eb;border-radius:10px;padding:10px 12px}
+    .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.18);background:#0e1530;color:#cfe1ff;border-radius:999px;padding:6px 10px;font-size:12px}
+    .hint{font-size:12px;color:var(--muted)}
+
+   
+    .py-card{margin-top:12px;border-radius:14px;padding:14px 16px;color:#0b1022;background:#cfe1ff;box-shadow:0 8px 20px rgba(0,0,0,.15)}
+    .py-card .title{font-weight:900;font-size:18px;margin:0 0 6px}
+    .py-card .sub{margin:0 0 6px;font-weight:700}
+    .py-card .tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;background:rgba(255,255,255,.9)}
+    .py-card .body{margin-top:6px;color:#0b1022;line-height:1.7}
+
+ 
+    #intro-screen{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:radial-gradient(1200px 600px at 50% 40%,rgba(56,189,248,.12),transparent 60%), radial-gradient(circle at 50% 100%,#0b1022 0%,#0f172a 55%,#0b1022 100%);color:#e5e7eb;overflow:hidden}
+    #intro-inner{width:min(920px,92%);text-align:center;padding:26px 20px;border-radius:16px;background:rgba(17,24,39,.6);backdrop-filter:blur(8px);border:1px solid rgba(148,163,184,.2);box-shadow:0 20px 60px rgba(0,0,0,.45);position:relative;z-index:2}
+    .quest{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;border:1px solid rgba(148,163,184,.25);background:#0b1220;margin-bottom:10px;font-weight:800;color:#cfe1ff}
+    #intro-title{font-size:34px;margin:2px 0 6px}
+    #intro-sub{margin:0 0 14px;color:#93a3b8}
+    .quest-list{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:12px 0}
+    .quest-tag{padding:6px 10px;border-radius:10px;background:rgba(56,189,248,.12);border:1px solid rgba(56,189,248,.25);font-size:12px;color:#8fb8ff}
+    #startBtn{margin-top:14px;background:linear-gradient(90deg,#22d3ee,#38bdf8);border:0;color:#0b1022;font-weight:900;padding:14px 20px;border-radius:12px;cursor:pointer;box-shadow:0 10px 28px rgba(56,189,248,.35)}
+    #startBtn:hover{transform:translateY(-1px)}
+    .blink{animation:blink 1.6s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.55}}
+    .fade-out{opacity:0;transition:opacity .7s ease}
+   
+    #starfield{position:absolute;inset:0;z-index:1}
+
+    #muteToggle{position:fixed;right:16px;bottom:16px;z-index:120;background:#0b1220;color:#e5e7eb;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 12px;cursor:pointer}
+  </style>
+</head>
+<body class="prestart">
+ 
+  <div id="intro-screen" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <canvas id="starfield"></canvas>
+    <div id="intro-inner">
+      <div class="quest">🗺️ 任務啟程 · QUEST</div>
+      <h1 id="intro-title">生命靈數占卜 · 命運啟程</h1>
+      <p id="intro-sub">建立角色資訊，解鎖本年的命運節奏與技能加成。</p>
+      <div class="quest-list" aria-hidden="true">
+        <div class="quest-tag">🎴 抽取年度命運卡</div>
+        <div class="quest-tag">🧭 個人年主題</div>
+        <div class="quest-tag">💬 靈魂數密語</div>
+        <div class="quest-tag">🛡️ 成熟數加成</div>
+      </div>
+      <button id="startBtn" type="button">開始占卜</button>
+      <div class="hint blink" style="margin-top:8px">按下 Enter 也可以開始</div>
+    </div>
+  </div>
+
+  
+  <div class="container">
+    <h1>🔮 生命靈數占卜 </h1>
+    <p class="muted">支援 <strong>西元</strong> 與 <strong>民國</strong>；包含：靈魂數、人格數、表達數、生日數、個人年度數、成熟數。11/22 大師數。</p>
+
+    <div class="grid">
+     
+      <div class="card">
+        <h2>輸入</h2>
+        <div class="row" style="margin-top:6px">
+          <div>
+            <label for="era">年代表記</label><br>
+            <select id="era">
+              <option value="gregorian">西元（YYYY-MM-DD / 也接受 20031225）</option>
+              <option value="roc">民國（YYY-MM-DD）</option>
+            </select>
+          </div>
+          <div id="grp-gregorian">
+            <label for="bdayText">出生日期（西元）</label><br>
+            <input id="bdayText" type="text" placeholder="例如：2003-12-25 或 20031225">
+          </div>
+          <div id="grp-roc" style="display:none">
+            <label for="bdayRoc">出生日期（民國）</label><br>
+            <input id="bdayRoc" type="text" placeholder="例如：92-12-25">
+          </div>
+        </div>
+        <div class="row" style="margin-top:6px">
+          <div style="min-width:280px">
+            <label for="fullname">名字（英文/羅馬拼音）</label><br>
+            <input id="fullname" type="text" placeholder="例如：ALEX CHEN（僅計英文字母）">
+            <div class="hint">採用 <span class="pill">A=1 … I=9, J=1 … R=9, S=1 … Z=8</span>，忽略空白與非英文字母。</div>
+          </div>
+          <div>
+            <label for="targetYear">個人年度（年）</label><br>
+            <input id="targetYear" type="number" placeholder="2025" style="width:140px">
+            <div class="hint">若留白，預設使用今年。</div>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <label class="pill"><input type="checkbox" id="keepMaster" checked> 保留大師數（11/22）</label>
+          <button class="btn" id="calcBtn">開始計算</button>
+          <button class="btn-ghost" id="fillDemo">填入示例</button>
+        </div>
+      </div>
+
+      
+      <div class="card">
+        <h2>主要結果</h2>
+        <div class="kpi">
+          <div class="box"><div class="hint">生命靈數 Life Path</div><div id="lpNum" class="num">—</div></div>
+          <div class="box"><div class="hint">生日數 Birthday</div><div id="bdNum" class="num">—</div></div>
+          <div class="box"><div class="hint">個人年度 Personal Year</div><div id="pyNum" class="num">—</div></div>
+        </div>
+        <div id="lpMeaning" style="margin-top:8px"></div>
+        <div style="margin-top:10px">
+          <div class="hint">計算步驟</div>
+          <div id="calcSteps" class="muted"></div>
+        </div>
+        <div id="personalYearCard"></div>
+      </div>
+    </div>
+
+    
+    <div class="card" style="margin-top:16px">
+      <h2>進階解析（名字）</h2>
+      <div class="kpi">
+        <div class="box"><div class="hint">靈魂數 Soul Urge（母音）</div><div id="soulNum" class="num">—</div></div>
+        <div class="box"><div class="hint">人格數 Personality（子音）</div><div id="persNum" class="num">—</div></div>
+        <div class="box"><div class="hint">表達數 Expression（全名）</div><div id="exprNum" class="num">—</div></div>
+        <div class="box"><div class="hint">成熟數 Maturity（生命靈數＋表達數）</div><div id="matNum" class="num">—</div></div>
+      </div>
+      <div class="muted" id="nameNote" style="margin-top:6px"></div>
+    </div>
+
+    
+    <div class="card" style="margin-top:16px">
+      <h2>數字對照表</h2>
+      <div style="overflow:auto">
+        <table>
+          <thead><tr><th style="width:90px">數字</th><th>關鍵詞</th><th>深入解讀</th><th>建議 / 提醒</th></tr></thead>
+          <tbody id="meaningRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  
+  <audio id="scanSound" preload="auto" src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_digital_scan.mp3?filename=digital-scan-85634.mp3"></audio>
+  <button id="muteToggle" type="button" aria-pressed="true" title="切換音效">🔇 靜音</button>
+
+  <script>
+   
+    const MEANINGS = {1:'獨立、領導、開創性強',2:'合作、傾聽、協調與感性',3:'表達、創意、幽默與樂觀',4:'務實、結構、紀律與穩定',5:'自由、變化、冒險與機動',6:'責任、關懷、家庭與服務',7:'思索、求知、洞察與內省',8:'權衡、資源、管理與成就',9:'理想、共感、慈悲與包容',11:'靈感、直覺、願景與啟發（大師數）',22:'規劃、落地、建構與影響（大師數)',33:'nmsl'};
+    const DETAILS = {1:{desc:'主張自我、行動快速，適合帶頭開局。',tip:'避免一意孤行，多傾聽他人建議。'},2:{desc:'敏銳共感與協調力，擅長團隊黏著。',tip:'別過度在意他人觀感，練習設界線。'},3:{desc:'表達欲強、靈感多，適合創作與溝通。',tip:'把點子落地成計畫，避免虎頭蛇尾。'},4:{desc:'重視結構與紀律，善規劃、穩扎穩打。',tip:'彈性很重要，避免僵化與過度保守。'},5:{desc:'熱愛自由變化，學習快、適應力強。',tip:'聚焦在少數關鍵目標，避免分心漂流。'},6:{desc:'有責任心與照護能量，擅長連結人心。',tip:'記得照顧自己，避免過度付出。'},7:{desc:'追求真理與洞察，喜歡研究與深思。',tip:'走出內在世界，定期對外分享成果。'},8:{desc:'組織、資源與績效導向，目標感強。',tip:'平衡人際與成果，避免權力角力。'},9:{desc:'理想派與人道關懷，具宏觀視角。',tip:'把理想轉成具體步驟，設立里程碑。'},11:{desc:'靈感強、洞察敏銳，像天線接收趨勢。',tip:'建立規律作息，避免能量過載。'},22:{desc:'能把宏願化為工程藍圖與節點。',tip:'分解為專案里程碑，組建團隊實踐。',33:'nmsl'}};
+
+   
+    const digitsOnly = s => (s||'').replace(/\D/g,'');
+    const sumDigits = s => Array.from(s).reduce((a,c)=> a + (+c||0), 0);
+    function reduceKeepMasters(n, keep){ n=+n||0; if(keep&&(n===11||n===22)) return n; while(n>9){ n=String(n).split('').reduce((a,b)=>a+(+b),0); if(keep&&(n===11||n===22)) break; } return n; }
+    function pad2(x){return String(x).padStart(2,'0')}
+
+    function parseISO(){
+      const era = document.getElementById('era').value;
+      if(era==='gregorian'){
+        let raw = (document.getElementById('bdayText').value||'').trim();
+        if(/^[0-9]{8}$/.test(raw)) raw = `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}`;
+        raw = raw.replace(/[./]/g,'-');
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+        return raw;
+      } else {
+        const roc = (document.getElementById('bdayRoc').value||'').trim().replace(/[./]/g,'-');
+        const m = roc.match(/^(\d{1,3})-(\d{1,2})-(\d{1,2})$/);
+        if(!m) return '';
+        const y = +m[1] + 1911; if(!Number.isFinite(y) || y < 1912 || y > 3000) return '';
+        return `${y}-${pad2(m[2])}-${pad2(m[3])}`;
+      }
+    }
+
+    
+    const LETTER_MAP = (()=>{ const map={}; const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'; for(let i=0;i<letters.length;i++){ map[letters[i]] = (i % 9) + 1; } return map; })();
+    const VOWELS = new Set(['A','E','I','O','U','Y']);
+    function lettersOnly(s){ return (s||'').toUpperCase().replace(/[^A-Z]/g,''); }
+    function nameNumbers(full){ const L = lettersOnly(full); let v=0,c=0,all=0; for(const ch of L){ const n = LETTER_MAP[ch]; all += n; if(VOWELS.has(ch)) v+=n; else c+=n; } return {vowels:v, consonants:c, all}; }
+
+    
+    const PY_META = {1:{emoji:'🔥', title:'新的開始', bg:'#fecaca', text:'這是你的重啟之年。宇宙在推你踏出新一步，不要怕孤單，因為領導者永遠走在最前面。敢於訂下只屬於你的目標。'},2:{emoji:'💞', title:'關係與和諧', bg:'#bfdbfe', text:'今年的關鍵字是「信任」。你會學會合作、調整步調，並在關係裡找到平衡。慢，是一種力量。'},3:{emoji:'🎨', title:'表達與創意', bg:'#fde68a', text:'靈感爆發、話題不斷。盡情創作與分享吧！用故事與幽默，讓世界記得你的聲音。'},4:{emoji:'🏗️', title:'穩定與結構', bg:'#bbf7d0', text:'打地基的一年。專注、紀律、建立流程，短期辛苦，長期受益。成果會在下一個循環綻放。'},5:{emoji:'🦋', title:'自由與轉折', bg:'#a7f3d0', text:'變化是禮物。接受新任務、新環境或新關係，讓機動性帶你去更合適的地方。'},6:{emoji:'🏡', title:'愛與責任', bg:'#fbcfe8', text:'家庭、人際與承諾成為主軸。學會在照顧他人時，也把自己放進優先序。'},7:{emoji:'🔮', title:'內省與覺醒', bg:'#ddd6fe', text:'外界按了暫停鍵，內在開始說話。給自己研究、冥想、學習的空間，答案會浮現。'},8:{emoji:'💰', title:'成就與權力', bg:'#fde2e2', text:'收穫期。對齊目標、管理資源、講求績效，你的實力會被看見。記得以德服人。'},9:{emoji:'🌅', title:'結束與轉化', bg:'#fecdd3', text:'舊故事到尾聲了。做整理與道別，讓位置空出來，下一次重生就會到來。'},11:{emoji:'⚡', title:'啟示與使命', bg:'#bae6fd', text:'靈感如閃電。你被宇宙點名去啟發他人。保護能量、建立規律，讓靈感落地。'},22:{emoji:'🏛️', title:'建構與實現', bg:'#c7ffd1', text:'將宏願化為藍圖的一年。拆解里程碑、建立團隊，步步走成你想要的世界。'}};
+    function renderPersonalYearCard(py, year){ const meta = PY_META[py] || {emoji:'✨', title:'年度主題', bg:'#cfe1ff', text:'用好奇與行動，去探索這一年的節奏。'}; const el = document.getElementById('personalYearCard'); if(!el) return; el.innerHTML = `<div class="py-card" style="background:${meta.bg}"><div class="title">${meta.emoji} ${year} 你的年度能量：個人年 <strong>${py}</strong></div><div class="sub"><span class="tag">主題：${meta.title}</span></div><div class="body">${meta.text}</div></div>`; }
+
+   
+    document.getElementById('calcBtn').addEventListener('click', ()=>{
+      const keep = document.getElementById('keepMaster').checked;
+      const iso = parseISO();
+      const name = document.getElementById('fullname').value||'';
+      const tgtYear = +(document.getElementById('targetYear').value||new Date().getFullYear());
+      if(!iso){ alert('請輸入有效的生日。\n西元：2003-12-25 / 20031225 / 2003/12/25\n民國：92-12-25'); return; }
+      const ds = digitsOnly(iso);
+
+     
+      const lp = reduceKeepMasters(sumDigits(ds), keep);
+      document.getElementById('lpNum').textContent = lp;
+      document.getElementById('lpMeaning').textContent = MEANINGS[lp]||'';
+
+      
+      const first = ds.split('').join(' + ');
+      let running = sumDigits(ds); const chain=[`${first} = ${running}`];
+      if(!(keep && (running===11 || running===22))){ while(running>9){ const parts=String(running).split(''); const s=parts.reduce((a,b)=>a+(+b),0); chain.push(`${parts.join(' + ')} = ${s}`); if(keep&&(s===11||s===22)) {running=s; break;} running=s; } }
+      document.getElementById('calcSteps').textContent = chain.join(' → ');
+
+      
+      const day = +iso.slice(-2);
+      const bd = reduceKeepMasters(day, keep);
+      document.getElementById('bdNum').textContent = bd;
+
+      
+      const mm = +iso.slice(5,7), dd = +iso.slice(8,10);
+      const pySeed = String(tgtYear) + pad2(mm) + pad2(dd);
+      const py = reduceKeepMasters(sumDigits(pySeed), keep);
+      document.getElementById('pyNum').textContent = py;
+      renderPersonalYearCard(py, tgtYear);
+
+      
+      const nn = nameNumbers(name);
+      const soul = reduceKeepMasters(nn.vowels, keep);
+      const pers = reduceKeepMasters(nn.consonants, keep);
+      const expr = reduceKeepMasters(nn.all, keep);
+      document.getElementById('soulNum').textContent = soul;
+      document.getElementById('persNum').textContent = pers;
+      document.getElementById('exprNum').textContent = expr;
+      const mat = reduceKeepMasters(lp + expr, keep);
+      document.getElementById('matNum').textContent = mat;
+
+      const used = lettersOnly(name);
+      document.getElementById('nameNote').textContent = used ? `已使用字母：${used.length} 個。（僅計 A–Z；其他字元已忽略）` : '尚未輸入英文/羅馬拼音名字，將不計算名字相關數字。';
+    });
+
+    
+    document.getElementById('fillDemo').addEventListener('click', ()=>{
+      document.getElementById('era').value = 'gregorian';
+      document.getElementById('grp-gregorian').style.display='block';
+      document.getElementById('grp-roc').style.display='none';
+      document.getElementById('bdayText').value = '2003-12-25';
+      document.getElementById('fullname').value = 'ALEX CHEN';
+      document.getElementById('targetYear').value = new Date().getFullYear();
+    });
+
+    
+    document.getElementById('era').addEventListener('change', (e)=>{
+      const g = document.getElementById('grp-gregorian');
+      const r = document.getElementById('grp-roc');
+      if(e.target.value==='roc'){ g.style.display='none'; r.style.display='block'; }
+      else { g.style.display='block'; r.style.display='none'; }
+    });
+
+    
+    (function(){
+      const tbody=document.getElementById('meaningRows');
+      ['1','2','3','4','5','6','7','8','9','11','22'].forEach(k=>{
+        const n=+k; const tr=document.createElement('tr');
+        const d = DETAILS[n];
+        tr.innerHTML = `<td><span class="badge">${k}</span></td><td>${MEANINGS[n]}</td><td>${d.desc}</td><td>${d.tip}</td>`;
+        tbody.appendChild(tr);
+      });
+    })();
+
+    
+    const starCanvas=document.getElementById('starfield');
+    const sctx=starCanvas.getContext('2d');
+    let stars=[];
+    function resize(){ starCanvas.width=innerWidth; starCanvas.height=innerHeight; stars=[]; for(let i=0;i<220;i++){ stars.push({x:(Math.random()*2-1)*starCanvas.width, y:(Math.random()*2-1)*starCanvas.height, z:Math.random()*starCanvas.width}); } }
+    window.addEventListener('resize',resize); resize();
+    function draw(){ sctx.fillStyle='rgba(11,16,42,0.35)'; sctx.fillRect(0,0,starCanvas.width,starCanvas.height); sctx.fillStyle='rgba(255,255,255,.85)'; for(const s of stars){ s.z-=2.2; if(s.z<=0) s.z=starCanvas.width; const k=128/s.z; const px=s.x*k+starCanvas.width/2; const py=s.y*k+starCanvas.height/2; if(px>=0&&px<=starCanvas.width&&py>=0&&py<=starCanvas.height){ const size=(1-s.z/starCanvas.width)*2.2; sctx.fillRect(px,py,size,size); } } requestAnimationFrame(draw); }
+    draw();
+
+    const intro=document.getElementById('intro-screen');
+    const startBtn=document.getElementById('startBtn');
+    const scanSound=document.getElementById('scanSound');
+    const muteToggle=document.getElementById('muteToggle');
+    let muted=true; 
+    function playScan(){ if(!muted){ try{ scanSound.currentTime=0; scanSound.play(); }catch(e){} } }
+    function begin(){ if(!document.body.classList.contains('prestart')) return; intro.classList.add('fade-out'); playScan(); setTimeout(()=>{ intro.style.display='none'; document.body.classList.remove('prestart'); }, 700); }
+    startBtn?.addEventListener('click', begin);
+    window.addEventListener('keydown', (e)=>{ if(e.key==='Enter') begin(); });
+    muteToggle.addEventListener('click', ()=>{ muted=!muted; muteToggle.textContent = muted ? '🔇 靜音' : '🔊 音效開啟'; muteToggle.setAttribute('aria-pressed', String(!muted)); });
+  </script>
+</body>
+</html>

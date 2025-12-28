@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>面相占卜</title>
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.min.js"></script>
+    <style>
+        /* 基本樣式 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0b0f20;
+            color: #e0e0e0;
+            text-align: center;
+            padding: 0;
+            margin: 0;
+            overflow-x: hidden;
+            background: radial-gradient(circle, rgba(23,30,51,1) 0%, rgba(11,15,32,1) 100%);
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        /* 區塊顯示 */
+        .section {
+            width: 100%;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out;
+            padding: 20px;
+        }
+        .section.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            opacity: 1;
+        }
+
+        /* 按鈕樣式 */
+        .button {
+            background-color: #5cb85c;
+            color: white;
+            padding: 15px 30px;
+            text-align: center;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 20px;
+            cursor: pointer;
+            border: none;
+            border-radius: 50px;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            box-shadow: 0 4px 15px rgba(92, 184, 92, 0.4);
+        }
+        .button:hover {
+            background-color: #4cae4c;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(92, 184, 92, 0.6);
+        }
+        .secondary-button {
+            background-color: transparent;
+            border: 2px solid #5cb85c;
+            color: #5cb85c;
+            font-size: 16px;
+            margin: 10px;
+        }
+        .secondary-button:hover {
+            background-color: #5cb85c;
+            color: white;
+        }
+        .disabled-button {
+            cursor: not-allowed;
+            opacity: 0.6;
+            transform: none;
+            box-shadow: none;
+        }
+        .disabled-button:hover {
+            background-color: #5cb85c;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* 羅盤開場動畫 */
+        #intro-section {
+            padding: 50px 0;
+        }
+        .compass {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: #2c3e50;
+            border: 5px solid #34495e;
+            position: relative;
+            animation: rotateCompass 5s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+        .compass-arrow {
+            width: 8px;
+            height: 75px;
+            background: #e74c3c;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -100%) rotate(0deg);
+            transform-origin: bottom;
+            border-radius: 5px;
+            box-shadow: 0 0 10px #e74c3c;
+        }
+        @keyframes rotateCompass {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        /* 上傳照片與掃描動畫 */
+        #upload-section h2, #loading-section h2 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #fff;
+        }
+        #upload-section p {
+            font-size: 1.2em;
+        }
+        #image-input {
+            display: none;
+        }
+        .upload-area {
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            border: 2px dashed #4a90e2;
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: border-color 0.3s;
+            overflow: hidden;
+        }
+        .upload-area:hover {
+            border-color: #5cb85c;
+        }
+        .upload-area img {
+            max-width: 95%;
+            max-height: 95%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+        .upload-text {
+            color: #888;
+            font-size: 1.1em;
+        }
+
+        /* 掃描動畫 */
+        .scan-animation {
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+        .scan-animation img {
+            width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+        .scan-line {
+            position: absolute;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(90deg, rgba(92,184,92,0) 0%, rgba(92,184,92,1) 50%, rgba(92,184,92,0) 100%);
+            animation: scan 2s infinite cubic-bezier(0.5, 0, 0.5, 1);
+        }
+        @keyframes scan {
+            0% { top: 0%; }
+            50% { top: 99%; }
+            100% { top: 0%; }
+        }
+        .loading-text {
+            font-size: 1.5em;
+            margin-top: 20px;
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* 結果頁面 */
+        #result-section {
+            background-color: rgba(255, 255, 255, 0.05);
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 900px;
+        }
+        #result-section h2 {
+            font-size: 2.5em;
+            text-shadow: 0 0 10px #fff;
+        }
+        #analyzed-image-container {
+            margin: 20px auto;
+            max-width: 400px;
+        }
+        #analyzed-image-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* 情緒報告 */
+        #report-section {
+            margin-top: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.3);
+            text-align: left;
+            position: relative;
+        }
+        #report-section h3 {
+            font-size: 2em;
+            color: #5cb85c;
+            text-align: center;
+        }
+        .report-item {
+            display: flex;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            transition: transform 0.3s;
+        }
+        .report-item:hover {
+            transform: translateX(10px);
+        }
+        .report-icon {
+            font-size: 2em;
+            margin-right: 15px;
+            color: #4a90e2;
+            flex-shrink: 0;
+        }
+        .report-text {
+            flex: 1;
+        }
+
+        /* 額外功能按鈕區塊 */
+        .extra-features {
+            margin-top: 30px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        /* 彈出視窗 (Modal) */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #1a2033;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 20px rgba(92, 184, 92, 0.5);
+            position: relative;
+        }
+        .close-button {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .card-image {
+            width: 100%;
+            max-width: 250px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        /* 模型載入提示 */
+        #model-loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 200;
+            color: white;
+            font-size: 1.5em;
+        }
+        .model-loading-spinner {
+            border: 8px solid #f3f3f3;
+            border-top: 8px solid #5cb85c;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="model-loading-overlay">
+        <div class="model-loading-spinner"></div>
+        <p>正在載入情緒分析模型，請稍候...</p>
+    </div>
+
+    <div class="container">
+        <div id="intro-section" class="section active">
+            <div class="compass">
+                <div class="compass-arrow"></div>
+            </div>
+            <h1>面相心情占卜</h1>
+            <p>你的表情，就是你的命運指南。</p>
+            <button class="button" id="start-button">開始你的情緒旅程</button>
+        </div>
+
+        <div id="upload-section" class="section">
+            <h2>上傳照片</h2>
+            <p>請上傳一張清晰的正臉照片，讓我們為你占卜。</p>
+            <label for="image-input" class="upload-area">
+                <img id="preview-image" src="#" alt="圖片預覽" style="display: none;">
+                <div id="upload-text" class="upload-text">點擊上傳</div>
+            </label>
+            <input type="file" id="image-input" accept="image/*">
+            <button class="button" onclick="processImage()">開始占卜</button>
+        </div>
+
+        <div id="loading-section" class="section">
+            <h2>正在為你繪製心情地圖...</h2>
+            <div class="scan-animation">
+                <img id="scan-image" src="https://via.placeholder.com/400x400.png?text=Scanning..." alt="掃描圖片">
+                <div class="scan-line"></div>
+            </div>
+            <p class="loading-text">請稍候...</p>
+        </div>
+
+        <div id="result-section" class="section">
+            <h2>你的專屬心情占卜報告</h2>
+            <div id="analyzed-image-container">
+                <img id="analyzed-image" src="#" alt="分析後圖片">
+            </div>
+
+            <div id="report-section">
+                <h3>占卜結果</h3>
+                <p><strong>命運箴言：</strong> <span id="fate-proverb"></span></p>
+                <div id="detailed-report"></div>
+            </div>
+
+            <div class="extra-features">
+                <button class="button secondary-button" onclick="showModal('daily-card')">每日心情卡牌</button>
+            </div>
+            <button class="button" onclick="showSection('intro-section')">重新開始</button>
+        </div>
+    </div>
+
+    <div id="daily-card-modal" class="modal" onclick="closeModalOnClick(event, 'daily-card-modal')">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal('daily-card-modal')">&times;</span>
+            <h3>每日心情卡牌</h3>
+            <img id="tarot-card-image" src="#" alt="命運卡牌" class="card-image">
+            <p id="card-proverb"></p>
+        </div>
+    </div>
+
+    <script>
+        let faceDetectionModelLoaded = false;
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+        const startButton = document.getElementById('start-button');
+        const modelLoadingOverlay = document.getElementById('model-loading-overlay');
+        let currentImageFile = null;
+
+        const tarotCards = {
+            "happy": {
+                image: 'images/sun.jpg',
+                name: '太陽牌',
+                proverb: '今日充滿陽光與活力，你的喜悅能感染身邊的每一個人。'
+            },
+            "neutral": {
+                image: 'images/chariot.jpg',
+                name: '戰車牌',
+                proverb: '保持平靜，心無旁騖，你的堅定將助你征服所有挑戰。'
+            },
+            "sad": {
+                image: 'images/moon.jpg',
+                name: '月亮牌',
+                proverb: '烏雲終將散去，請信任直覺，黑暗過後是嶄新的開始。'
+            },
+            "angry": {
+                image: 'images/strength.jpg',
+                name: '力量牌',
+                proverb: '將內在的憤怒轉化為力量，你的意志力能馴服任何困難。'
+            },
+            "fearful": {
+                image: 'images/fool.jpg',
+                name: '愚者牌',
+                proverb: '面對未知，勇敢踏出第一步，新的旅程即將展開。'
+            },
+            "disgusted": {
+                image: 'images/temperance.jpg',
+                name: '節制牌',
+                proverb: '是時候平衡你的心靈，淨化負面能量，尋找內在的平靜。'
+            },
+            "surprised": {
+                image: 'images/judgement.jpg',
+                name: '審判牌',
+                proverb: '意想不到的驚喜即將來臨，準備好迎接新的轉變與覺醒。'
+            }
+        };
+
+        let mainEmotionResult = 'neutral';
+
+        async function loadModels() {
+            try {
+                await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+                await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+                console.log('Face-API models loaded!');
+                faceDetectionModelLoaded = true;
+            } catch (error) {
+                console.error('Failed to load face-api models:', error);
+                alert('載入模型失敗，請檢查網路連接或嘗試重新整理。\n錯誤信息：' + error.message);
+                startButton.textContent = '模型載入失敗，請重試';
+                startButton.classList.add('disabled-button');
+                startButton.onclick = null;
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadModels);
+
+        function showSection(sectionId) {
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(sec => sec.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        startButton.addEventListener('click', function() {
+            if (faceDetectionModelLoaded) {
+                showSection('upload-section');
+            } else {
+                modelLoadingOverlay.style.display = 'flex';
+                const checkModelLoaded = setInterval(() => {
+                    if (faceDetectionModelLoaded) {
+                        clearInterval(checkModelLoaded);
+                        modelLoadingOverlay.style.display = 'none';
+                        showSection('upload-section');
+                    }
+                }, 100);
+            }
+        });
+        
+        const imageInput = document.getElementById('image-input');
+        const previewImage = document.getElementById('preview-image');
+        const uploadText = document.getElementById('upload-text');
+
+        imageInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                currentImageFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    previewImage.src = e.target.result;
+                    previewImage.style.display = 'block';
+                    uploadText.style.display = 'none';
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        async function processImage() {
+            if (!currentImageFile) {
+                alert('請先上傳一張圖片！');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const imageUrl = e.target.result;
+                document.getElementById('analyzed-image').src = imageUrl;
+                document.getElementById('scan-image').src = imageUrl;
+
+                showSection('loading-section');
+
+                const img = new Image();
+                img.src = imageUrl;
+                await new Promise(resolve => img.onload = resolve);
+
+                try {
+                    const detections = await faceapi.detectSingleFace(img, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.5 }))
+                                                .withFaceExpressions();
+
+                    if (detections) {
+                        mainEmotionResult = generateExpressionReport(detections.expressions);
+                        showSection('result-section');
+                    } else {
+                        alert('未偵測到臉部，請上傳清晰的正臉照片！');
+                        showSection('upload-section');
+                    }
+                } catch (error) {
+                    console.error('Face detection or expression analysis failed:', error);
+                    alert('分析過程中發生錯誤，請重試。\n錯誤信息：' + error.message);
+                    showSection('upload-section');
+                }
+            }
+            reader.readAsDataURL(currentImageFile);
+        }
+
+        function generateExpressionReport(expressions) {
+            const fateProverbSpan = document.getElementById('fate-proverb');
+            const detailedReportDiv = document.getElementById('detailed-report');
+
+            const emotionData = {
+                "neutral": {
+                    "text": "平靜",
+                    "proverb": "心如止水，萬事皆順。",
+                    "advice": "你的情緒處於一個非常平穩的狀態。這顯示你內心平靜、冷靜，能以客觀的態度面對問題。這種穩定性是成功的基石，請繼續保持。"
+                },
+                "happy": {
+                    "text": "開心",
+                    "proverb": "喜從天降，好運連連。",
+                    "advice": "你的表情充滿了喜悅與活力。這股正向能量不僅能吸引好運，也能感染身邊的人。最近會有好事發生，請盡情享受這份美好！"
+                },
+                "sad": {
+                    "text": "難過",
+                    "proverb": "黎明將至，黑暗終會散去。",
+                    "advice": "AI 判斷你的情緒略顯低落。這可能是因為最近遇到了一些挑戰或不如意的事情。請記住，每一次的低谷都是為了反彈，困難會讓你更堅強。給自己一個擁抱，休息一下，然後繼續前進。"
+                },
+                "angry": {
+                    "text": "生氣",
+                    "proverb": "憤怒是力量，引導它走向光明。",
+                    "advice": "你的表情中帶有一絲憤怒的能量。這股強烈的情緒可能是源於對某事的不滿。別讓它消耗你，將它轉化為改變現狀的動力。這是一個改變的訊號，不是結束。"
+                },
+                "fearful": {
+                    "text": "害怕",
+                    "proverb": "勇氣非無懼，而是在恐懼中前行。",
+                    "advice": "你的表情顯示出一些不安。這可能是對未來或未知感到擔憂。請記住，恐懼是正常的。但你擁有的潛力比你想像的更大，一步一步地去面對，你會發現你比自己認為的更勇敢。"
+                },
+                "disgusted": {
+                    "text": "厭惡",
+                    "proverb": "清理心中的雜草，迎向新風景。",
+                    "advice": "你的表情透露出一種厭惡感。這也許代表你對某人或某事感到反感。這是你內心在發出警訊，提醒你該遠離負面的人事物。現在是時候為自己創造一個更清新的環境了。"
+                },
+                "surprised": {
+                    "text": "驚訝",
+                    "proverb": "人生處處是驚喜，保持開放的心。",
+                    "advice": "你的表情充滿了驚喜。這代表你對周遭事物充滿好奇心，是一個樂於接受新經驗的人。請保持這份好奇，它會引領你發現意想不到的機會與樂趣。"
+                }
+            };
+
+            const sortedExpressions = Object.entries(expressions).sort(([, a], [, b]) => b - a);
+            const mainEmotion = sortedExpressions[0][0];
+            const resultData = emotionData[mainEmotion] || emotionData["neutral"];
+
+            fateProverbSpan.textContent = resultData.proverb;
+            
+            detailedReportDiv.innerHTML = `
+                <div class="report-item">
+                    <span class="report-icon">✨</span>
+                    <div class="report-text">
+                        <strong>情緒分析解讀</strong>
+                        <p>${resultData.advice}</p>
+                    </div>
+                </div>
+                <div class="report-item">
+                    <span class="report-icon">📊</span>
+                    <div class="report-text">
+                        <strong>你的情緒分數</strong>
+                        <p>以下是各種情緒的分析分數，分數越高代表越接近該情緒。這反映了你的表情所傳達的複合情緒。</p>
+                        ${Object.entries(expressions).map(([key, value]) => {
+                            const emotionName = emotionData[key] ? emotionData[key].text : key;
+                            const percentage = (value * 100).toFixed(1);
+                            return `
+                                <div style="margin-top: 10px;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+                                        <span style="font-weight: bold;">${emotionName}</span>
+                                        <span>${percentage}%</span>
+                                    </div>
+                                    <div style="width: 100%; background-color: #333; border-radius: 5px;">
+                                        <div style="width: ${percentage}%; height: 10px; background-color: #5cb85c; border-radius: 5px;"></div>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+            `;
+            return mainEmotion;
+        }
+
+        function showModal(modalId) {
+            if (modalId === 'daily-card') {
+                const cardImage = document.getElementById('tarot-card-image');
+                const cardProverb = document.getElementById('card-proverb');
+                
+                const cardData = tarotCards[mainEmotionResult] || tarotCards['neutral'];
+                
+                cardImage.src = cardData.image;
+                cardProverb.textContent = cardData.proverb;
+            }
+
+            document.getElementById(modalId + '-modal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        function closeModalOnClick(event, modalId) {
+            const modal = document.getElementById(modalId);
+            if (event.target === modal) {
+                closeModal(modalId);
+            }
+        }
+    </script>
+</body>
+</html>
